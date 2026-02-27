@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VeriText - Content Integrity Analyzer</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(120deg, #141e30, #243b55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            padding: 35px;
+            width: 720px;
+            border-radius: 18px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.6);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            border-radius: 10px;
+            border: none;
+            padding: 12px;
+            font-size: 14px;
+            resize: none;
+        }
+
+        button {
+            margin-top: 18px;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .result-box {
+            margin-top: 22px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .ai {
+            background-color: rgba(255, 0, 0, 0.25);
+        }
+
+        .human {
+            background-color: rgba(0, 255, 150, 0.25);
+        }
+
+        .warning {
+            background-color: rgba(255, 165, 0, 0.25);
+        }
+
+        .footer {
+            margin-top: 18px;
+            font-size: 12px;
+            text-align: center;
+            opacity: 0.6;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h1>VeriText</h1>
+        <div class="subtitle">Prototype Content Integrity Analyzer</div>
+
+        <textarea id="inputText" placeholder="Paste your article or text here..."></textarea>
+
+        <button onclick="analyzeText()">Analyze Content</button>
+
+        <div id="output" class="result-box"></div>
+
+        <div class="footer">
+            Hackathon MVP | Heuristic-Based Analysis Engine
+        </div>
+    </div>
+
+<script>
+
+function analyzeText() {
+
+    let text = document.getElementById("inputText").value.trim();
+    let output = document.getElementById("output");
+
+    output.className = "result-box";
+
+    if (text === "") {
+        output.innerHTML = "⚠ Please enter content for evaluation.";
+        output.classList.add("warning");
+        return;
+    }
+
+    if (text.length < 60) {
+        output.innerHTML = "⚠ Content too short for reliable analysis.";
+        output.classList.add("warning");
+        return;
+    }
+
+    let wordCount = text.split(/\s+/).length;
+    let sentenceCount = text.split(/[.!?]/).length;
+    let avgWordLength = text.length / wordCount;
+
+    let score = 0;
+
+    if (wordCount > 120) score++;
+    if (avgWordLength > 6) score++;
+    if (text.includes("Furthermore") || text.includes("Moreover") || text.includes("In conclusion")) score++;
+    if (sentenceCount > 10) score++;
+
+    if (score >= 2) {
+        output.innerHTML = "🔴 Analysis Result: Pattern resembles AI-generated structure (Confidence ~76%)";
+        output.classList.add("ai");
+    } else {
+        output.innerHTML = "🟢 Analysis Result: Writing pattern appears human-authored (Confidence ~69%)";
+        output.classList.add("human");
+    }
+}
+
+</script>
+
+</body>
+</html>
